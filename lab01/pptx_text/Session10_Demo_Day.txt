@@ -1,0 +1,18 @@
+== ppt/slides/slide1.xml ==
+10 | Demo Day | Show what you built, explain how you built it with agents, and defend the code you own. | The Modern AI Software Developer  ·  Session 10 of 10
+== ppt/slides/slide2.xml ==
+S10 · Demo Day | 2 | Today | By the end of this session | Every team has demoed a deployed product, and every student has answered questions about their own code. | 100&apos; | Team demos + Q&amp;A | 20&apos; | Retrospective | 12 minutes per team | future of SWE + course feedback + peer evaluation
+== ppt/slides/slide3.xml ==
+S10 · Demo Day | 3 | Format: 12 minutes per team | Part | Time | Content | Problem &amp; user | 1&apos; | Who, what pain, evidence | Live demo | 3&apos; | Main flow on the public URL – not localhost | How we built it | 2&apos; | CLAUDE.md, plan mode, automations, one mistake you caught | Quality | 1&apos; | Tests &amp; CI, security fixes, incident lesson | Q&amp;A | 5&apos; | Every member answers at least one question about their own code | Backup: a 2-minute screen recording in case the network fails.
+== ppt/slides/slide4.xml ==
+S10 · Demo Day | 4 | What the panel scores (Final Rubric, 100 points) | Product value (15) | Clear problem, scope done, real value. | Spec &amp; context (10) | PRD and CLAUDE.md kept current. | Code &amp; workflow (15) | Small reviewed PRs, AI output checked. | Testing &amp; CI (15) | Meaningful tests, CI required. | Security (10) | Scans, fixes, no secrets. | Deploy &amp; ops (10) | Stable URL, logs, runbook. | Automations (10) | Used routinely, save time. | Demo &amp; comms (15) | Clear story, confident answers.
+== ppt/slides/slide5.xml ==
+S10 · Demo Day | 5 | Individual Q&amp;A – be ready for questions like… | Walk us through it | &quot;Open your feature. What happens when the user clicks Save?&quot; | Why this design? | &quot;Why is this check on the server, not only the client?&quot; | Agent mistakes | &quot;What did the agent get wrong in your feature? How did you notice?&quot; | Production thinking | &quot;This endpoint returns 500 in production. What do you check first?&quot; | Code you cannot explain is treated as not your own work.
+== ppt/slides/slide6.xml ==
+S10 · Demo Day | 6 | Looking back: what you practised | S1–S2 | Prompts, specs, context | S3–S4 | Plan → build → verify, tests, CI | S5–S6 | Automations, MCP, UI, MVP | S7–S8 | Security, review, debugging | S9–S10 | Deploy, operate, present
+== ppt/slides/slide7.xml ==
+S10 · Demo Day | 7 | Where is the software engineer&apos;s job going? | Retrospective discussion | Agent manager | Delegating, reviewing and combining the work of several agents. | Specs are code | Clear intent and acceptance criteria become the core skill. | Systems thinking | Architecture, security and operations matter more, not less. | Product sense | Knowing what is worth building – the thing agents can&apos;t decide for you.
+== ppt/slides/slide8.xml ==
+S10 · Demo Day | 8 | M4 – Final submission | Final product tagged v1.0, public URL working | Final report (≤ 6 pages) in docs/final-report.md | Demo Day slides in docs/demo-day.pdf | Every AI Engineering Log has a final reflection | Peer evaluation form submitted (individual, confidential) | Due | End of Session 10 | Grades: Final product &amp; Demo Day 25% (team) · Q&amp;A &amp; contribution 15% · AI Engineering Log 15% (individual).
+== ppt/slides/slide9.xml ==
+S10 · Demo Day | 9 | Exit ticket | What surprised you most about working with coding agents? | What should we keep, change or remove in this course? | What&apos;s next: EXE101 (turn your product into a venture) · Course 5 – Frontier Systems · RBL research topics.
