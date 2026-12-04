@@ -39,8 +39,8 @@ describe("Study Sessions API", () => {
       schedule: "2026-12-10 19:00",
     });
 
-    // Weak assertion (to be fixed in Weak-test hunt): only checks status is defined
-    expect(res.status).toBeDefined();
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/title/i);
   });
 
   it("filters sessions by courseCode", async () => {

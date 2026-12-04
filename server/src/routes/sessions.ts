@@ -1,6 +1,11 @@
 import { Router } from "express";
 import { prisma } from "../db.js";
-import { createSessionSchema, parseId, updateSessionSchema } from "../validation.js";
+import {
+  createChecklistSchema,
+  createSessionSchema,
+  parseId,
+  updateSessionSchema,
+} from "../validation.js";
 
 export const sessionsRouter = Router();
 
@@ -69,4 +74,26 @@ sessionsRouter.delete("/:id", async (req, res) => {
 
   await prisma.studySession.delete({ where: { id } });
   res.status(204).send();
+});
+
+sessionsRouter.post("/:id/checklist", async (req, res) => {
+  const sessionId = parseId(req.params.id);
+  if (!sessionId) return res.status(400).json({ error: "Invalid session id" });
+
+  const parsed = createChecklistSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid input" });
+  }
+
+  const session = await prisma.studySession.findUnique({ where: { id: sessionId } });
+  if (!session) return res.status(404).json({ error: "Session not found" });
+
+  const item = await prisma.checklistItem.create({
+    data: {
+      topic: parsed.data.topic,
+      completed: false,
+      sessionId,
+    },
+  });
+  res.status(201).json(item);
 });
