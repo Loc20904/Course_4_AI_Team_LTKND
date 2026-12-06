@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { once } from 'node:events';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { PrismaClient } from '@prisma/client';
+import { createApp } from '../src/app.js';
+
+test('persists CRUD and rejects invalid requests without changing the record', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'studymatch-'));
+  const url = 'file:' + join(directory, 'test.db').replaceAll('\\', '/');
+  const migrate = fileURLToPath(new URL('../scripts/migrate.mjs', import.meta.url));
+  execFileSync(process.execPath, [migrate], {
+    env: { ...process.env, DATABASE_URL: url },
+  });
+  const db = new PrismaClient({ datasourceUrl: url });
+  const server = createApp(db).listen(0, '127.0.0.1');
+  t.after(async () => {
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
+    await db.$disconnect();
+    await rm(directory, { recursive: true, force: true });
+  });
+  await once(server, 'listening');
+  const address = server.address();
+  assert(address && typeof address !== 'string');
+  const base = 'http://127.0.0.1:' + address.port + '/api/study-sessions';
+  const payload = {
+    title: 'Arrays practice',
+    courseCode: 'pro192',
+    startsAt: '2026-12-10T09:00:00+07:00',
+    format: 'ON_CAMPUS',
+    location: 'Room 301',
+  };
+  function write(method: string, path: string, body: object) {
+    return fetch(base + path, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  }
+
+  assert.deepEqual(await (await fetch(base)).json(), []);
+  const rejected = await write('POST', '', { ...payload, title: '   ' });
+  assert.equal(rejected.status, 400);
+  assert.deepEqual(await rejected.json(), { error: 'Title is required' });
+  assert.equal(await db.studySession.count(), 0);
+
+  const created = await write('POST', '', payload);
+  assert.equal(created.status, 201);
+  const session = await created.json();
+  const path = '/' + session.id;
+  assert.equal(session.courseCode, 'PRO192');
+  assert.equal(session.startsAt, '2026-12-10T02:00:00.000Z');
+  assert.equal((await (await fetch(base + path)).json()).location, 'Room 301');
+
+  const earlier = await write('POST', '', {
+    ...payload,
+    startsAt: '2026-12-09T09:00:00+07:00',
+    format: 'ONLINE',
+    location: 'https://example.com/study',
+  });
+  assert.equal(earlier.status, 201);
+  const online = await earlier.json();
+  const list = await (await fetch(base)).json();
+  assert.deepEqual(list.map((entry: { id: number }) => entry.id), [online.id, session.id]);
+
+  const invalidUpdate = await write('PUT', path, { ...payload, courseCode: 'PRO' });
+  assert.equal(invalidUpdate.status, 400);
+  assert.equal(typeof (await invalidUpdate.json()).error, 'string');
+  assert.equal((await db.studySession.findUnique({ where: { id: session.id } }))?.title, payload.title);
+
+  const updated = await write('PUT', path, { ...payload, title: 'Java practice' });
+  assert.equal(updated.status, 200);
+  assert.equal((await updated.json()).id, session.id);
+  assert.equal((await (await fetch(base + path)).json()).title, 'Java practice');
+
+  assert.equal((await fetch(base + path, { method: 'DELETE' })).status, 204);
+  assert.equal((await fetch(base + path)).status, 404);
+  assert.equal(await db.studySession.count(), 1);
+  assert.equal((await fetch(base + '/invalid')).status, 400);
+});
