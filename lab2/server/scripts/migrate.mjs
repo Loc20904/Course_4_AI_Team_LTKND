@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 const cli = fileURLToPath(import.meta.resolve('prisma/build/index.js'));
 const result = spawnSync(process.execPath, [cli, 'migrate', 'deploy'], {
   // Prisma's Windows schema engine needs info-level logging during startup.
-  env: { ...process.env, RUST_LOG: process.env.RUST_LOG || 'info' },
+  env: process.platform === 'win32' ? { ...process.env, RUST_LOG: 'info' } : process.env,
   stdio: 'inherit',
 });
 
