@@ -1,0 +1,28 @@
+name: Lab 04 tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: lab4/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate --schema=server/prisma/schema.prisma
+      - run: DATABASE_URL="file:./test.db" npx prisma db push --schema=server/prisma/schema.prisma --skip-generate
+      - run: DATABASE_URL="file:./e2e.db" npx prisma db push --schema=server/prisma/schema.prisma --skip-generate
+      - run: npm run lint --if-present
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

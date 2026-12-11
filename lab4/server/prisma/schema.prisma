@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model StudySession {
+  id        Int             @id @default(autoincrement())
+  courseCode String
+  title     String
+  schedule  String
+  mode      String          @default("online")
+  createdAt DateTime        @default(now())
+  checklist ChecklistItem[]
+}
+
+model ChecklistItem {
+  id        Int          @id @default(autoincrement())
+  topic     String
+  completed Boolean      @default(false)
+  sessionId Int
+  session   StudySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+}
