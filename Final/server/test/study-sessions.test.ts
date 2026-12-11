@@ -28,7 +28,33 @@ test('persists CRUD and rejects invalid requests without changing the record', a
   await once(server, 'listening');
   const address = server.address();
   assert(address && typeof address !== 'string');
-  const base = 'http://127.0.0.1:' + address.port + '/api/study-sessions';
+  const origin = 'http://127.0.0.1:' + address.port;
+  const base = origin + '/api/study-sessions';
+
+  await t.test('reports database readiness and sets response safety headers', async () => {
+    const response = await fetch(origin + '/health');
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { status: 'ok' });
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+  });
+  await t.test('reports unavailable when SQLite cannot open the configured path', async () => {
+    const unavailable = new PrismaClient({ datasourceUrl: url + '/missing.db' });
+    const probe = createApp(unavailable).listen(0, '127.0.0.1');
+    try {
+      await once(probe, 'listening');
+      const address = probe.address();
+      assert(address && typeof address !== 'string');
+      const response = await fetch('http://127.0.0.1:' + address.port + '/health');
+      assert.equal(response.status, 503);
+      assert.deepEqual(await response.json(), { status: 'unavailable' });
+    } finally {
+      await new Promise<void>((resolve) => probe.close(() => resolve()));
+      await unavailable.$disconnect();
+    }
+  });
+
   const payload = {
     title: 'Arrays practice',
     courseCode: 'pro192',
@@ -61,6 +87,7 @@ test('persists CRUD and rejects invalid requests without changing the record', a
   const earlier = await write('POST', '', {
     ...payload,
     startsAt: '2026-12-09T09:00:00+07:00',
+    courseCode: 'CSD201',
     format: 'ONLINE',
     location: 'https://example.com/study',
   });
@@ -68,6 +95,14 @@ test('persists CRUD and rejects invalid requests without changing the record', a
   const online = await earlier.json();
   const list = await (await fetch(base)).json();
   assert.deepEqual(list.map((entry: { id: number }) => entry.id), [online.id, session.id]);
+
+  await t.test('filters by a normalized course code and validates the query', async () => {
+    const response = await fetch(base + '?courseCode=pro192');
+    assert.equal(response.status, 200);
+    const matches = await response.json();
+    assert.deepEqual(matches.map((entry: { id: number }) => entry.id), [session.id]);
+    assert.equal((await fetch(base + '?courseCode=PRO')).status, 400);
+  });
 
   await t.test('stores review topics and progress only in the owning session', async () => {
     assert.deepEqual(session.checklist, []);

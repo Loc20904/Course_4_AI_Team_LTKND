@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbit — Team Tasks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">O</span> orbit</a>
+    <nav>
+      <p class="nav-label">WORKSPACE</p>
+      <a class="nav-link active" href="#board"><span>▦</span> My board <b>8</b></a>
+      <a class="nav-link" href="#calendar"><span>□</span> Calendar</a>
+      <a class="nav-link" href="#activity"><span>◌</span> Activity</a>
+      <p class="nav-label boards-label">YOUR BOARDS <button id="newBoard" aria-label="New board">+</button></p>
+      <a class="board-link selected" href="#"><i class="dot coral"></i> Product launch</a>
+      <a class="board-link" href="#"><i class="dot lavender"></i> Website refresh</a>
+      <a class="board-link" href="#"><i class="dot mint"></i> Marketing</a>
+    </nav>
+    <div class="user-card"><div class="avatar avatar-me">JD</div><div><strong>Jordan Davis</strong><small>Acme Studio</small></div><button>⌄</button></div>
+  </aside>
+
+  <main>
+    <header>
+      <div class="crumb"><span>Boards</span><em>/</em><strong>Product launch</strong></div>
+      <div class="header-actions"><button class="icon-btn" title="Search">⌕</button><button class="icon-btn" title="Notifications">♧</button><div class="avatar avatar-me small">JD</div></div>
+    </header>
+    <section class="board-head">
+      <div><div class="title-row"><h1>Product launch</h1><button class="more">•••</button></div><p>Everything we need to ship a delightful v1.</p></div>
+      <div class="head-tools"><div class="avatars"><span class="avatar avatar-one">AK</span><span class="avatar avatar-two">ML</span><span class="avatar avatar-three">RH</span><button>+3</button></div><button class="share-btn">Share</button><button class="add-task" id="addTask">+ Add task</button></div>
+    </section>
+    <section class="filters"><button class="filter active-filter">All tasks <b>8</b></button><button class="filter">Mine <b>3</b></button><button class="filter">Due this week <b>5</b></button><span></span><button class="view active-view">▦ Board</button><button class="view">☷ List</button></section>
+    <section class="board" id="board">
+      <div class="column" data-column="Backlog"><div class="column-title"><span><i class="status-dot gray"></i>Backlog <b>2</b></span><button>•••</button></div><div class="cards"></div><button class="new-card">+ Add a task</button></div>
+      <div class="column" data-column="In progress"><div class="column-title"><span><i class="status-dot purple"></i>In progress <b>3</b></span><button>•••</button></div><div class="cards"></div><button class="new-card">+ Add a task</button></div>
+      <div class="column" data-column="In review"><div class="column-title"><span><i class="status-dot gold"></i>In review <b>2</b></span><button>•••</button></div><div class="cards"></div><button class="new-card">+ Add a task</button></div>
+      <div class="column" data-column="Done"><div class="column-title"><span><i class="status-dot green"></i>Done <b>1</b></span><button>•••</button></div><div class="cards"></div><button class="new-card">+ Add a task</button></div>
+    </section>
+  </main>
+  <dialog id="taskDialog"><form method="dialog"><button class="close" value="cancel">×</button><p class="eyebrow">NEW TASK</p><h2>Add a task</h2><label>Task name<input id="taskName" required placeholder="e.g. Prepare launch announcement" autofocus></label><label>Column<select id="taskColumn"><option>Backlog</option><option>In progress</option><option>In review</option><option>Done</option></select></label><label>Due date<input id="taskDue" type="date"></label><menu><button value="cancel" class="cancel">Cancel</button><button id="saveTask" value="default" class="save">Create task</button></menu></form></dialog>
+  <script src="app.js"></script>
+</body>
+</html>

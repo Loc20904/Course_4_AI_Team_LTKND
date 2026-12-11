@@ -5,7 +5,7 @@ import { createApp } from './app.js';
 const db = new PrismaClient();
 const port = Number(process.env.PORT ?? 3000);
 const server = createApp(db).listen(port, '127.0.0.1', () => {
-  console.log('StudyMatch API listening at http://127.0.0.1:' + port);
+  console.log(JSON.stringify({ event: 'server_started', port }));
 });
 
 function shutdown() {

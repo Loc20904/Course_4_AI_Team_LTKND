@@ -44,3 +44,10 @@ Vite serves the web app on port 5173 and proxies the API to port 3000 by default
 - Never commit directly to main or force-push.
 - Never read, edit, print or commit real `.env` files. Document example values in `.env.example`.
 - Raise scope decisions with the product owner.
+
+## Security and verification
+
+- Keep local demo routes bound to loopback. Review access control and data storage before publishing.
+- Keep error details, URLs, request bodies and credentials out of application logs.
+- Run the smallest acceptance check that would fail before a fix, then rerun the full suite.
+- Root .claude commands provide repeatable planning and verification prompts.

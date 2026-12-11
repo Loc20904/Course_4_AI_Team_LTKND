@@ -13,6 +13,9 @@ const sessionInput = z.object({
   return format === 'ON_CAMPUS' || z.url({ protocol: /^https?$/ }).safeParse(location).success;
 }, { message: 'Enter an HTTP or HTTPS meeting URL', path: ['location'] });
 
+const courseQuery = z.string().trim().toUpperCase()
+  .regex(/^[A-Z]{3}[0-9]{3}$/, 'Use a course code like PRO192').optional();
+
 const sessionId = z.string().regex(/^[1-9][0-9]*$/)
   .transform(Number).pipe(z.number().int().max(2147483647));
 
@@ -31,8 +34,14 @@ export function studySessionRoutes(db: PrismaClient) {
     next();
   });
 
-  router.get('/', async (_req, res) => {
+  router.get('/', async (req, res) => {
+    const course = courseQuery.safeParse(req.query.courseCode);
+    if (!course.success) {
+      res.status(400).json({ error: 'Use a course code like PRO192' });
+      return;
+    }
     res.json(await db.studySession.findMany({
+      where: course.data ? { courseCode: course.data } : {},
       orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
     }));
   });
