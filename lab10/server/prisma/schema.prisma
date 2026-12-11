@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum SessionFormat {
+  ONLINE
+  ON_CAMPUS
+}
+
+model StudySession {
+  id          Int           @id @default(autoincrement())
+  title       String
+  courseCode  String
+  startsAt    DateTime
+  format      SessionFormat
+  location    String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  checklist   ChecklistItem[]
+}
+
+model ChecklistItem {
+  id        Int          @id @default(autoincrement())
+  sessionId Int
+  topic     String
+  completed Boolean      @default(false)
+  session   StudySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}

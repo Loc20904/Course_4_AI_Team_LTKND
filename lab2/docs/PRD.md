@@ -2,7 +2,7 @@
 
 ## 1. Goal
 
-Help first- and second-year FPT SE/IT students find course-specific exam review sessions and help student hosts keep the schedule current. See the [M0 problem statement](../../docs/problem-statement.md).
+Help first- and second-year FPT SE/IT students find course-specific exam review sessions and help student hosts keep the schedule current. See the [M0 problem statement](../../lab04/docs/problem-statement.md).
 
 ## 2. Users and roles
 
