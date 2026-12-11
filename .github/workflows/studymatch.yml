@@ -12,14 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: Final
+        working-directory: lab10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: Final/package-lock.json
+          cache-dependency-path: lab10/package-lock.json
       - run: npm ci --no-audit
       - run: npm exec -w server -- prisma generate
       - run: npm test
@@ -33,4 +33,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install semgrep
-      - run: semgrep scan --metrics=off --error --config .semgrep.yml Final/server/src
+      - run: semgrep scan --metrics=off --error --config lab7/.semgrep.yml lab10/server/src
