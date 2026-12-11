@@ -1,0 +1,1 @@
+Run `npm test`, `npm run lint`, `npm run build`, and `npm run test:e2e` from `Final/`. Report the exact failed check and observed error. Keep the test database isolated and use the simulated provider in E2E.

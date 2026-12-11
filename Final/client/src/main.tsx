@@ -1,6 +1,8 @@
 import { StrictMode, type FormEvent, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { sessionRequest, type ChecklistItem, type SessionDetails, type SessionInput, type StudySession } from './api';
+import { apiRequest, jsonRequest, sessionRequest, type SessionDetails, type SessionInput, type StudySession, type User } from './api';
+import { Account } from './account';
+import { Checklist } from './checklist';
 import './styles.css';
 
 const emptyForm: SessionInput = {
@@ -23,11 +25,18 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    sessionRequest<StudySession[]>('', { signal: controller.signal })
-      .then(setSessions)
+    const options = { signal: controller.signal };
+    Promise.all([
+      sessionRequest<StudySession[]>('', options),
+      apiRequest<{ user: User | null }>('/auth/me', options),
+    ]).then(([sessions, account]) => {
+      setSessions(sessions);
+      setUser(account.user);
+    })
       .catch((error: Error) => {
         if (!controller.signal.aborted) setError(error.message);
       })
@@ -39,6 +48,7 @@ function App() {
 
   const course = filter.trim().toUpperCase();
   const visible = sessions.filter((session) => !course || session.courseCode.includes(course));
+  const owns = (session: StudySession) => user !== null && user.id === session.ownerId;
 
   function field<K extends keyof SessionInput>(key: K, value: SessionInput[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -70,11 +80,9 @@ function App() {
       return;
     }
     void perform(async () => {
-      const saved = await sessionRequest<SessionDetails>(editing === null ? '' : '/' + editing, {
-        method: editing === null ? 'POST' : 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, startsAt: new Date(form.startsAt).toISOString() }),
-      });
+      const saved = await sessionRequest<SessionDetails>(editing === null ? '' : '/' + editing,
+        jsonRequest(editing === null ? 'POST' : 'PUT', { ...form, startsAt: new Date(form.startsAt).toISOString() }),
+      );
       setSessions((current) => [...current.filter((item) => item.id !== saved.id), saved]
         .sort((a, b) => a.startsAt.localeCompare(b.startsAt) || a.id - b.id));
       setSelected((current) => current?.id === saved.id ? saved : current);
@@ -103,36 +111,6 @@ function App() {
     });
   }
 
-  function addTopic(event: FormEvent<HTMLFormElement>, session: SessionDetails) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const topic = String(new FormData(form).get('topic') ?? '').trim();
-    void perform(async () => {
-      const item = await sessionRequest<ChecklistItem>('/' + session.id + '/checklist', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic }),
-      });
-      setSelected((current) => current?.id === session.id
-        ? { ...current, checklist: [...current.checklist, item] }
-        : current);
-      form.reset();
-    });
-  }
-
-  function markTopic(session: SessionDetails, item: ChecklistItem, completed: boolean) {
-    void perform(async () => {
-      await sessionRequest<void>('/' + session.id + '/checklist/' + item.id, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ completed }),
-      });
-      setSelected((current) => current?.id === session.id
-        ? { ...current, checklist: current.checklist.map((entry) => entry.id === item.id ? { ...entry, completed } : entry) }
-        : current);
-    });
-  }
-
   return (
     <>
       <header className="masthead">
@@ -148,6 +126,13 @@ function App() {
           {notice && <p role="status">{notice}</p>}
         </div>
         <div className="workspace">
+          <div className="sidebar">
+            <Account user={user} busy={busy || loading} perform={perform} setUser={(account) => {
+              setUser(account);
+              resetForm();
+            }} />
+            {!user && !loading && <p>Sign in to create a session and manage its checklist.</p>}
+          </div>
           <section aria-labelledby="schedule">
             <div className="section-header">
               <h2 id="schedule">Study sessions</h2>
@@ -169,8 +154,12 @@ function App() {
                     <button disabled={busy} onClick={() => void perform(async () => {
                       setSelected(await sessionRequest<SessionDetails>('/' + session.id));
                     })}>View</button>
-                    <button disabled={busy} onClick={() => edit(session)}>Edit</button>
-                    <button className="danger" disabled={busy} onClick={() => remove(session)}>Delete</button>
+                    {owns(session) && (
+                      <>
+                        <button disabled={busy} onClick={() => edit(session)}>Edit</button>
+                        <button className="danger" disabled={busy} onClick={() => remove(session)}>Delete</button>
+                      </>
+                    )}
                   </div>
                 </li>
               ))}
@@ -185,34 +174,17 @@ function App() {
                   <dt>{selected.format === 'ONLINE' ? 'Meeting URL' : 'Room or meeting point'}</dt>
                   <dd>{selected.location}</dd>
                 </dl>
-                <section className="checklist" aria-labelledby="checklist-title" key={selected.id}>
-                  <h4 id="checklist-title">Review checklist</h4>
-                  <p role="status">{selected.checklist.filter((item) => item.completed).length} of {selected.checklist.length} topics complete</p>
-                  <ul>
-                    {selected.checklist.map((item) => (
-                      <li key={item.id}>
-                        <label>
-                          <input type="checkbox" checked={item.completed} disabled={busy}
-                            onChange={(event) => markTopic(selected, item, event.target.checked)} />
-                          {item.topic}
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
-                  <form onSubmit={(event) => addTopic(event, selected)}>
-                    <fieldset disabled={busy}>
-                      <label>Review topic
-                        <input name="topic" required maxLength={120} />
-                      </label>
-                      <div><button type="submit">Add topic</button></div>
-                    </fieldset>
-                  </form>
-                </section>
+                <Checklist key={selected.id + ':' + (user?.id ?? 'guest')} session={selected}
+                  canEdit={owns(selected)} busy={busy} perform={perform} updateItems={(update) => {
+                    setSelected((current) => current?.id === selected.id
+                      ? { ...current, checklist: update(current.checklist) }
+                      : current);
+                  }} />
                 <button onClick={() => setSelected(null)}>Close details</button>
               </aside>
             )}
           </section>
-          <section className="editor" aria-labelledby="editor">
+          {user && <section className="editor session-editor" aria-labelledby="editor">
             <h2 id="editor">{editing === null ? 'New session' : 'Edit session'}</h2>
             <form onSubmit={save}>
               <fieldset disabled={busy || loading}>
@@ -240,7 +212,7 @@ function App() {
                 </div>
               </fieldset>
             </form>
-          </section>
+          </section>}
         </div>
       </main>
     </>

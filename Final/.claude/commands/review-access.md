@@ -1,0 +1,1 @@
+Review the proposed changes to account and session routes. For each changed write, verify the signed-in user and the owner check, including checklist and AI endpoints. Check that credentials stay on the server. Point to the relevant tests for 401, 403, and authorized writes. Report missing checks with file references.

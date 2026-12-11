@@ -14,7 +14,10 @@ h1, h2, h3, p { margin: 0; }
 h1 { font-family: Georgia, serif; font-size: clamp(2.1rem, 5vw, 3.75rem); line-height: 1.12; margin: .65rem 0 .45rem; }
 h2 { font-size: 1.45rem; }
 h3 { font-size: 1.15rem; }
-.workspace { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(1.2rem, 4vw, 3rem); align-items: start; padding-block: 1rem 3rem; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); grid-template-rows: min-content 1fr; gap: 1rem clamp(1.2rem, 4vw, 3rem); align-items: start; padding-block: 1rem 3rem; }
+.workspace > section[aria-labelledby='schedule'] { grid-area: 1 / 1 / span 2; }
+.sidebar, .session-editor { grid-column: 2; }
+.sidebar > p { margin-top: .6rem; }
 .feedback { margin-top: .75rem; }
 .feedback p { padding: .7rem 1rem; background: #ede7ff; border-left: 4px solid #514097; }
 .feedback [role='alert'] { background: #ffeaf0; color: #862144; border-color: #862144; }
@@ -29,6 +32,9 @@ h3 { font-size: 1.15rem; }
 .checklist ul { list-style: none; margin: .6rem 0 0; padding: 0; }
 .checklist li + li { margin-top: .4rem; }
 .checklist li label { display: flex; align-items: flex-start; gap: .55rem; }
+.checklist li label.topic-editor { display: grid; }
+.checklist .ai-form { border-top: 1px solid #cec4ee; padding-block: .85rem; }
+.suggestion { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .7rem; }
 .checklist input[type='checkbox'] { width: 1rem; height: 1rem; flex: none; margin: .25rem 0 0; accent-color: #47358c; }
 dt { font-weight: 650; }
 dd { margin: 0 0 .45rem; }
@@ -47,5 +53,6 @@ button:disabled { opacity: .6; cursor: default; }
 :focus-visible { outline: 3px solid #6a4ad2; outline-offset: 2px; }
 
 @media (max-width: 700px) {
-  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .workspace > section[aria-labelledby='schedule'], .sidebar, .session-editor { grid-area: auto; }
 }

@@ -8,37 +8,40 @@ StudyMatch hướng đến sinh viên FPT năm nhất và năm hai cần tìm bu
 
 ## 2. Sản phẩm
 
-StudyMatch tập trung lịch ôn trong một danh sách có bộ lọc theo mã môn. Người tổ chức có thể tạo, sửa hoặc xóa buổi ôn. Mỗi buổi có thông tin giờ, hình thức, phòng hoặc đường dẫn họp. Checklist trong phần chi tiết cho phép thêm chủ đề, đánh dấu hoàn thành và theo dõi số mục đã ôn. Tiến độ được lưu qua lần tải lại trang.
+StudyMatch tập trung lịch ôn trong một danh sách có bộ lọc theo mã môn, với thời gian, địa điểm và checklist của từng buổi. Khách có thể xem lịch. Sinh viên đăng ký và đăng nhập để tạo buổi. Chủ buổi có thể cập nhật hoặc xóa buổi, thêm, đổi tên, đánh dấu và xóa từng chủ đề. Tiến độ được lưu qua lần tải lại trang.
+
+Chủ buổi có thể nhập mục tiêu ôn tập để nhận gợi ý từ OpenAI. Sau khi xem kết quả, chủ buổi chọn từng chủ đề để lưu vào checklist.
 
 Phạm vi nghiệm thu và các tình huống kiểm tra được ghi trong [đặc tả sản phẩm](PRD.md). [Kịch bản demo](demo-day.md) mô tả luồng thao tác từ tạo buổi đến kiểm tra tiến độ.
 
-![Buổi ôn PRO192 với một trong hai chủ đề đã hoàn thành](demo.png)
+![Tài khoản chủ buổi, checklist PRO192 và form gợi ý AI](demo.png)
 
 ## 3. Kiến trúc
 
 ```text
-React + Vite  →  REST API Express + Zod  →  Prisma  →  SQLite
-                                                       │
-                                        StudySession 1 ── N ChecklistItem
+React + Vite → Express + Zod → Prisma → SQLite
+                       │                  User 1 ── N StudySession
+                       │                  StudySession 1 ── N ChecklistItem
+                       └── OpenAI Responses API
 ```
 
-Express kiểm tra đầu vào trước khi dùng Prisma ghi dữ liệu. API lưu giờ theo UTC và giao diện hiển thị theo múi giờ thiết bị. Mỗi chủ đề có ID và trạng thái riêng. Cập nhật một chủ đề dùng cả ID buổi và ID chủ đề, nên thao tác đó chỉ ghi một mục. Xóa buổi dọn các mục con bằng khóa ngoại.
+Express kiểm tra dữ liệu, xác thực cookie và kiểm tra quyền chủ buổi. API lưu giờ theo UTC và giao diện hiển thị theo múi giờ thiết bị. Mỗi chủ đề có ID và trạng thái riêng. Cập nhật dùng cả ID buổi và ID chủ đề. Xóa buổi dọn các mục con bằng khóa ngoại. Dữ liệu cũ được giữ ở chế độ chỉ đọc vì các buổi đó chưa có tài khoản sở hữu.
 
 ## 4. Cách dùng coding agent
 
-Bản Final kế thừa PRD, mã nguồn và bài kiểm thử từ Lab 02. Codex đọc quy ước trong `CLAUDE.md`, đối chiếu đặc tả, thêm migration, API và giao diện checklist rồi chạy lại các bước kiểm tra. Kịch bản kiểm thử bao gồm việc sửa thông tin buổi sau khi checklist đã có tiến độ, vì đây là tình huống dễ bỏ sót trong luồng demo. Tính năng chạy bằng dữ liệu SQLite và nội dung do người dùng nhập.
+Bản Final kế thừa PRD, mã nguồn và bài kiểm thử từ Lab 02. Codex hỗ trợ lập kế hoạch, sửa API và giao diện rồi chạy lại các bước kiểm tra. Hai lệnh trong `.claude/commands` hướng dẫn kiểm tra bản Final và rà soát quyền truy cập. Ở bước kiểm thử, nhóm cần đối chiếu quyền trên API bằng hai tài khoản, vì việc ẩn nút trên giao diện chỉ kiểm soát những gì người dùng nhìn thấy.
+
+Tính năng gợi ý dùng OpenAI Responses API với đầu ra JSON theo schema. API nhận mã môn, tiêu đề và mục tiêu. Người dùng quyết định chủ đề nào được ghi vào SQLite. [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses)
 
 ## 5. Kiểm thử và bảo mật
 
-Bài kiểm thử tích hợp gọi API trên SQLite tạm. Các tình huống gồm tạo, xem, sửa và xóa buổi, sắp xếp theo giờ, từ chối dữ liệu sai, thêm chủ đề, cập nhật trạng thái, từ chối cập nhật chủ đề qua buổi khác và kiểm tra xóa dây chuyền. Các lệnh chất lượng nằm trong [README](../README.md).
+Kiểm thử cục bộ đạt 12/12 với Vitest và Supertest, 1/1 với Playwright, lint và build đạt. Bài kiểm thử REST dùng SQLite tạm và xác nhận đăng ký, đăng nhập, CRUD, phân quyền và xử lý lỗi AI. Bài Playwright kiểm tra luồng chính ở chiều rộng 375 px bằng hai tài khoản. Bài kiểm thử AI dùng nhà cung cấp mô phỏng, bao gồm kiểm tra cấu trúc yêu cầu gửi tới OpenAI. Cuộc gọi thật sẽ được kiểm tra khi có khóa.
 
-`npm test` đạt 2/2 mục, `npm run lint` và `npm run build` đều thành công. Kiểm tra bằng Playwright xác nhận có thể tạo buổi, lọc theo môn và đọc lại tiến độ sau khi tải lại trang. Giao diện đã được kiểm tra ở chiều rộng 375 px. Nhánh Lab 04 có tài liệu CI riêng của nhóm. Bộ kiểm tra của Final được chạy cục bộ. [Ghi chú Lab 04](https://github.com/Loc20904/Course_4_AI_Team_LTKND/blob/196e9d1eb8f8d7eebe251c64e58b9f39b4640d34/docs/lab04-notes.md)
-
-Ứng dụng giới hạn kích thước JSON, kiểm tra mã môn và chỉ chấp nhận URL họp HTTP(S). Đây là workspace demo dùng chung và quyền tạo, sửa, xóa dành cho người có thể mở ứng dụng. Tài khoản, phân quyền và đánh giá bảo mật trước khi mở cho người dùng thực nằm trong phạm vi phát triển tiếp.
+Mật khẩu dùng scrypt, token đăng nhập lưu dưới dạng băm và các thao tác ghi có kiểm tra chủ sở hữu ở backend. Vite đã được nâng cùng major sau khi chạy npm audit. Các phát hiện còn lại được ghi trong [báo cáo bảo mật](security-report.md).
 
 ## 6. Chạy và vận hành
 
-Ứng dụng chạy demo tại `http://127.0.0.1:5173`. [README](../README.md) hướng dẫn cài, áp dụng migration và khởi động. Khi lưu thất bại, kiểm tra log API, biến `DATABASE_URL`, cổng API và trạng thái migration. Bản Final được bàn giao dưới dạng mã nguồn trên Git, với môi trường chạy cục bộ.
+Ứng dụng chạy dev tại `http://127.0.0.1:5173`. Bản production dùng Express phục vụ cả giao diện lẫn API, có `/health` và log JSON. Diễn tập cục bộ xác nhận health check báo 503 khi cấu hình trỏ sai cơ sở dữ liệu và về 200 sau khi khôi phục. URL công khai cần được xác nhận sau khi có dịch vụ hosting có lưu trữ bền vững. [README](../README.md) · [Runbook](runbook.md) · [Postmortem](postmortem-drill.md)
 
 ## 7. Vai trò nhóm
 
@@ -54,4 +57,4 @@ Bảng ghi vai trò khởi đầu theo tài liệu nhóm. Đóng góp thực t�
 
 ## 8. Bài học và hướng phát triển
 
-Bắt đầu từ một luồng demo ngắn giúp nhóm xác định phần cần kiểm thử trước. Riêng checklist, thao tác sửa buổi và cập nhật chủ đề được kiểm tra cùng nhau để phát hiện mất dữ liệu. Bước tiếp theo là xác thực email FPT, giới hạn quyền chỉnh sửa và thử nghiệm với một nhóm sinh viên. Khi đã có tài liệu môn học và quy trình kiểm duyệt câu hỏi, nhóm có thể thử tính năng gợi ý bài luyện tập.
+Kiểm tra với hai tài khoản giúp xác nhận quyền được thực thi ở cả giao diện và API. Bước tiếp theo là xác thực email FPT, thử nghiệm với một nhóm sinh viên và bổ sung tài liệu môn học được phép sử dụng để cải thiện chất lượng gợi ý.

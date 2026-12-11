@@ -10,12 +10,15 @@
   },
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm run dev -w server\" \"npm run dev -w client\"",
+    "start": "npm start -w server",
     "build": "npm run build --workspaces",
     "lint": "eslint . && npm run typecheck --workspaces",
     "test": "npm test -w server",
+    "test:e2e": "npm run build && playwright test",
     "db:setup": "npm run db:setup -w server"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "concurrently": "^9.2.1",
     "eslint": "^9.39.0",
     "typescript": "~5.9.3",

@@ -1,13 +1,23 @@
 # PRD – StudyMatch Final
 
-Final kế thừa các tiêu chí M1 bên dưới và bổ sung checklist lưu chung theo buổi ôn.
+Final kế thừa các tiêu chí M1 bên dưới và bổ sung quyền chủ buổi, CRUD checklist và gợi ý AI.
 
 ## Checklist theo buổi
 
 - **Thêm chủ đề.** Từ phần chi tiết, nhập chủ đề từ 1 đến 120 ký tự. Sau khi lưu, mục xuất hiện ở cuối checklist với trạng thái chưa hoàn thành.
 - **Cập nhật tiến độ.** Người dùng có thể đánh dấu hoặc bỏ đánh dấu. Bộ đếm cập nhật theo dữ liệu đã lưu. Mở lại buổi sau khi tải lại trang sẽ thấy tiến độ.
+- **Đổi tên và xóa.** Chủ buổi có thể đổi tên một mục hoặc xóa từng mục. Đổi tên giữ nguyên trạng thái hoàn thành.
 - **Bảo toàn dữ liệu.** Sửa tên hoặc thời gian của buổi giữ nguyên checklist. Xóa buổi sẽ xóa các mục thuộc buổi đó. Yêu cầu cập nhật mục qua ID buổi khác trả về 404.
-- **Phạm vi demo.** Một workspace dùng chung chạy cục bộ. Người dùng tự nhập chủ đề, feature không phụ thuộc dịch vụ AI.
+
+## Tài khoản và quyền
+
+- Khách xem và lọc buổi ôn. Tài khoản có thể đăng ký, đăng nhập, đăng xuất và tạo buổi.
+- API lấy chủ buổi từ phiên đăng nhập. Chủ buổi được sửa, xóa, quản lý checklist và yêu cầu AI. Khách gọi API ghi nhận 401. Tài khoản khác nhận 403.
+- Buổi được tạo trước khi có tính năng tài khoản giữ nguyên dữ liệu và ở chế độ chỉ đọc.
+
+## Gợi ý AI
+
+Chủ buổi nhập mục tiêu, sau đó nhận các chủ đề tiếng Việt từ OpenAI dựa trên mã môn, tiêu đề và mục tiêu. Chủ buổi chọn từng chủ đề để thêm. Nếu thiếu khóa hoặc nhà cung cấp bị lỗi, ứng dụng hiển thị thông báo và cho phép nhập thủ công.
 
 ## 1. Goal
 
@@ -60,7 +70,7 @@ As a host, I want clear validation messages so I can fix my submission before it
 - **Given** a title made of spaces, **when** I submit the form, **then** I see “Title is required” and no row is created.
 - **Given** an existing session, **when** I send a PUT with an invalid course code, **then** I receive HTTP 400 with a string-valued `error` property and the persisted session is unchanged.
 
-**Future** – Join sessions with verified accounts and generate practice questions from course materials.
+**Future** – Xác thực email FPT, mời thành viên tham gia và gợi ý bài luyện tập dựa trên tài liệu môn học.
 
 ## 4. Data model
 

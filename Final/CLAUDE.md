@@ -19,6 +19,7 @@ npm run dev
 npm test
 npm run lint
 npm run build
+npm run test:e2e
 ```
 
 Vite serves the web app on port 5173 and proxies the API to port 3000 by default. For schema changes, run `npx prisma migrate dev --name <change>` from `server/`.
@@ -30,12 +31,15 @@ Vite serves the web app on port 5173 and proxies the API to port 3000 by default
 - `server/src/routes/` contains API validation and resource handlers.
 - `server/prisma/` contains the schema and migrations.
 - `server/test/` contains HTTP integration tests backed by an isolated SQLite database.
+- `e2e/` exercises the browser flow with a simulated LLM response and an isolated SQLite database.
+- `.claude/commands/` contains the `/verify-final` and `/review-access` workflows.
 
 ## Conventions
 
 - Use strict TypeScript. Name files in kebab-case and React components in PascalCase.
 - Validate request input with Zod at the route boundary. Return `{ "error": "…" }` with the appropriate HTTP status.
 - Store times as UTC instants and convert at the UI boundary.
+- Enforce ownership in the API and keep OpenAI calls and credentials on the server.
 
 ## Workflow
 
