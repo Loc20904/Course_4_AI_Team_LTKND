@@ -5,6 +5,29 @@ import { studySessionRoutes } from './routes/study-sessions.js';
 export function createApp(db: PrismaClient) {
   const app = express();
   app.disable('x-powered-by');
+  app.use((req, res, next) => {
+    const started = performance.now();
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.once('finish', () => {
+      console.log(JSON.stringify({
+        event: 'http_request',
+        method: req.method,
+        status: res.statusCode,
+        durationMs: Math.round(performance.now() - started),
+      }));
+    });
+    next();
+  });
+  app.get('/health', async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      await db.$queryRaw`SELECT 1`;
+      res.json({ status: 'ok' });
+    } catch {
+      res.status(503).json({ status: 'unavailable' });
+    }
+  });
   app.use(express.json({ limit: '16kb' }));
   app.use('/api/study-sessions', studySessionRoutes(db));
   app.use((_req, res) => {
@@ -24,7 +47,7 @@ export function createApp(db: PrismaClient) {
       res.status(413).json({ error: 'Request body is too large' });
       return;
     }
-    console.error(error);
+    console.error(JSON.stringify({ event: 'request_failed' }));
     res.status(500).json({ error: 'Unable to complete the request' });
   };
 
